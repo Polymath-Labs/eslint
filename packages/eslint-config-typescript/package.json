@@ -1,6 +1,6 @@
 {
   "name": "@polymath_labs/eslint-config-typescript",
-  "version": "3.0.0-rc.3",
+  "version": "3.0.0",
   "description": "Polymath Labs ESLint configuration for TypeScript projects",
   "main": "index.js",
   "type": "module",
@@ -15,11 +15,11 @@
     "url": "https://github.com/Polymath-Labs/eslint"
   },
   "dependencies": {
-    "typescript-eslint": "^8.57.0"
+    "typescript-eslint": "^8.76.0"
   },
   "peerDependencies": {
-    "@polymath_labs/eslint-config-node": "^3.0.0-rc.5",
-    "eslint": ">=10",
-    "typescript": "*"
+    "@polymath_labs/eslint-config-node": "^3.0.0",
+    "eslint": ">=10.4.0",
+    "typescript": ">=4.8.4 <6.1.0"
   }
 }

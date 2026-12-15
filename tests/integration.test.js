@@ -37,6 +37,29 @@ describe('Node config integration', () => {
         assert.strictEqual(fatalErrors.length, 0, `Fatal errors: ${JSON.stringify(fatalErrors)}`);
     });
 
+    it('should enforce the promise rules', async () => {
+        const eslint = new ESLint({
+            overrideConfigFile: resolve(root, 'examples/node/eslint.config.js'),
+        });
+        const results = await eslint.lintText(
+            `export function load(fetcher) {\n    return fetcher().then((value) => value);\n}\n`,
+            { filePath: resolve(root, 'examples/node/src/promise-check.js') }
+        );
+        const ruleIds = results[0].messages.map(m => m.ruleId);
+        assert.ok(ruleIds.includes('promise/prefer-await-to-then'), 'Expected promise/prefer-await-to-then to fire');
+    });
+
+    it('should check for empty test files only in test files', async () => {
+        const eslint = new ESLint({
+            overrideConfigFile: resolve(root, 'examples/node/eslint.config.js'),
+        });
+        const code = `export const answer = 42;\n`;
+        const [source] = await eslint.lintText(code, { filePath: resolve(root, 'examples/node/src/answer.js') });
+        const [testFile] = await eslint.lintText(code, { filePath: resolve(root, 'examples/node/src/answer.test.js') });
+        assert.ok(!source.messages.some(m => m.ruleId === 'sonarjs/no-empty-test-file'), 'Source files are not test files');
+        assert.ok(testFile.messages.some(m => m.ruleId === 'sonarjs/no-empty-test-file'), 'Expected sonarjs/no-empty-test-file on a test file');
+    });
+
 });
 
 describe('TypeScript config integration', () => {
@@ -92,6 +115,65 @@ describe('React config integration', () => {
         );
         const ruleIds = results[0].messages.map(m => m.ruleId);
         assert.ok(!ruleIds.includes('@polymath_labs/react/no-inline-styles'), 'className should not trigger no-inline-styles');
+    });
+
+    it('should enforce the React rules carried over from eslint-plugin-react-x 2', async () => {
+        const eslint = new ESLint({
+            overrideConfigFile: resolve(root, 'examples/react/eslint.config.js'),
+        });
+        const code = [
+            'import { PureComponent } from \'react\';',
+            '',
+            'export function Card({ name }) {',
+            '    return <><a href="https://example.com" id="a" id="b" ref="link" target="_blank">{name}</a></>;',
+            '}',
+            'Card.defaultProps = { name: \'x\' };',
+            'Card.propTypes = {};',
+            'export class Pure extends PureComponent {',
+            '    shouldComponentUpdate() {',
+            '        return true;',
+            '    }',
+            '}',
+            '',
+        ].join('\n');
+        const results = await eslint.lintText(code, { filePath: resolve(root, 'examples/react/src/carried.jsx') });
+        const ruleIds = results[0].messages.map(m => m.ruleId);
+        for (const ruleId of [
+            '@polymath_labs/react/jsx-no-duplicate-props',
+            '@polymath_labs/react/no-default-props',
+            '@polymath_labs/react/no-prop-types',
+            '@polymath_labs/react/no-redundant-should-component-update',
+            '@polymath_labs/react/no-string-refs',
+            'react-dom/no-unsafe-target-blank',
+            'react-jsx/no-useless-fragment',
+        ]) {
+            assert.ok(ruleIds.includes(ruleId), `Expected ${ruleId} to fire, got ${JSON.stringify(ruleIds)}`);
+        }
+    });
+
+    it('should count JSX usage as a use of the imported component', async () => {
+        const eslint = new ESLint({
+            overrideConfigFile: resolve(root, 'examples/react/eslint.config.js'),
+        });
+        const results = await eslint.lintText(
+            `import { Widget } from './widget';\n\nexport const App = () => <Widget />;\n`,
+            { filePath: resolve(root, 'examples/react/src/uses.jsx') }
+        );
+        const ruleIds = results[0].messages.map(m => m.ruleId);
+        assert.ok(!ruleIds.includes('no-unused-vars'), 'JSX usage should count as a use');
+    });
+
+    it('should report each hook problem once, from react-hooks', async () => {
+        const eslint = new ESLint({
+            overrideConfigFile: resolve(root, 'examples/react/eslint.config.js'),
+        });
+        const results = await eslint.lintText(
+            `import { useState } from 'react';\n\nexport function App({ flag }) {\n    if (flag) {\n        useState(0);\n    }\n    return null;\n}\n`,
+            { filePath: resolve(root, 'examples/react/src/hooks.jsx') }
+        );
+        const ruleIds = results[0].messages.map(m => m.ruleId);
+        assert.ok(ruleIds.includes('react-hooks/rules-of-hooks'), 'Expected react-hooks/rules-of-hooks to fire');
+        assert.ok(!ruleIds.includes('react-x/rules-of-hooks'), 'react-x duplicate should be off');
     });
 
 });

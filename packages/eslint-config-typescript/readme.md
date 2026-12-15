@@ -1,24 +1,29 @@
-# Polymath Labs Typescript ESLint
+# Polymath Labs TypeScript ESLint
 
-This library represents the standard ESLint configuration for any React project. If you 
-are developing React using Typescript, then make sure you combine the configuration with
-`@polymath_labs/eslint-config-typescript`.
+The standard ESLint configuration for any TypeScript project. It extends `@polymath_labs/eslint-config-node` and applies the TypeScript rules to `.ts`, `.tsx`, `.cts` and `.mts` files.
+
+## Requirements
+
+- ESLint 10.4 or later, with flat config (`eslint.config.js`)
+- Node.js 22.13 or later
+- TypeScript 4.8.4 up to 6.0.x (the range typescript-eslint supports)
+- A `tsconfig.json` that covers the linted files (the config uses typed linting through `projectService`)
 
 ## Installation
 
-Install the library using:
-`npm install -D @polymath_labs/eslint-config-typescript`
+```bash
+npm install -D eslint @polymath_labs/eslint-config-typescript @polymath_labs/eslint-config-node typescript
+```
 
-Then do the same thing and make sure you have the peer dependencies installed (look at 
-packages.json for a current list).
+## Usage
 
-Finally, configure eslint config file on your local matching:
+Create `eslint.config.js` in the project root:
 
 ```javascript
-module.exports = {
-    extends: [
-        "@polymath_labs/eslint-config-typescript"
-    ],
-    root: true
-};
+import { defineConfig } from 'eslint/config';
+import PolymathLabsTsConfig from '@polymath_labs/eslint-config-typescript';
+
+export default defineConfig([
+    PolymathLabsTsConfig,
+]);
 ```

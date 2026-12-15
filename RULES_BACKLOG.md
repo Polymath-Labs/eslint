@@ -1,53 +1,57 @@
 # Rules Backlog
 
-Rules temporarily removed or degraded during the ESLint 10 migration due to upstream plugin compatibility. These should be revisited as dependencies release ESLint 10-compatible versions.
+Rules that the ESLint 10 migration could not carry over as they were, because of upstream plugin changes. Revisit them when upstream changes.
 
-## eslint-plugin-promise
+## Restored in 3.0.0
 
-**Status:** Removed — no version supports ESLint 10 (`peerDependencies` caps at `^9.0.0`).
-**Track:** [eslint-plugin-promise releases](https://github.com/eslint-community/eslint-plugin-promise/releases)
+- **eslint-plugin-promise:** 7.3 supports ESLint 10. `promisePlugin.configs['flat/recommended']` and the five rules we set (`always-return`, `catch-or-return`, `no-nesting`, `prefer-await-to-callbacks`, `prefer-await-to-then`) are back in the Node config.
+- **eslint-plugin-react-hooks:** the pinned canary is replaced by the stable `^7.1.1`, which supports ESLint 10.
+- **Rules lost when eslint-plugin-react was replaced:** `jsx-no-target-blank`, `no-unknown-property`, `no-danger-with-children`, `no-find-dom-node` and `no-render-return-value` are enforced again through `eslint-plugin-react-dom` (`no-unsafe-target-blank`, `no-unknown-property`, `no-dangerously-set-innerhtml-with-children`, `no-find-dom-node`, `no-render-return-value`).
 
-Once a compatible version is published, re-add the dependency to `packages/eslint-config-node/package.json` and restore the following rules and config in `packages/eslint-config-node/index.js`:
+## eslint-plugin-react-x 2 → 5
 
-| Rule | Severity | Purpose |
-|------|----------|---------|
-| `promise/always-return` | error | Ensure `.then()` callbacks always return a value |
-| `promise/catch-or-return` | error | Require `.catch()` or a return on every promise chain |
-| `promise/no-nesting` | warn | Discourage nesting `.then()` inside `.then()` |
-| `promise/prefer-await-to-callbacks` | error | Prefer async/await over callback patterns |
-| `promise/prefer-await-to-then` | error | Prefer `await` over `.then()` chains |
+The `@eslint-react` project restructured its plugins between 2.x and 5.x. Where each rule we enforced went:
 
-Also restore `promisePlugin.configs['flat/recommended']` to the exported config array.
+| Rule in 2.x | Now |
+|---|---|
+| `react-x/no-useless-fragment` | `react-jsx/no-useless-fragment` (still escalated to `error`) |
+| `react-x/jsx-key-before-spread` | `react-jsx/no-key-after-spread` |
+| `react-x/jsx-no-comment-textnodes` | `react-jsx/no-comment-textnodes` |
+| `react-x/no-useless-forward-ref` | merged into `react-x/no-forward-ref` |
+| `react-x/prefer-use-state-lazy-initialization` | merged into `react-x/use-state` |
+| `react-x/jsx-uses-react`, `react-x/jsx-uses-vars` | ESLint 10 tracks JSX references natively |
+| `react-x/jsx-no-duplicate-props` | removed upstream; now `@polymath_labs/react/jsx-no-duplicate-props` |
+| `react-x/no-default-props` | removed upstream; now `@polymath_labs/react/no-default-props` |
+| `react-x/no-prop-types` | removed upstream; now `@polymath_labs/react/no-prop-types` |
+| `react-x/no-string-refs` | removed upstream; now `@polymath_labs/react/no-string-refs` |
+| `react-x/no-redundant-should-component-update` | removed upstream; now `@polymath_labs/react/no-redundant-should-component-update` |
 
-## eslint-plugin-react-hooks (canary)
+react-x 5 also ships its own copies of the React team's hook rules. We keep `eslint-plugin-react-hooks` and turn the react-x copies off, so each hook problem is reported once.
 
-**Status:** Using canary release `7.1.0-canary-c80a0750-20260312` — functionally identical to stable, pinned to a specific canary that adds ESLint 10 to `peerDependencies`.
-**Track:** [eslint-plugin-react-hooks releases](https://github.com/facebook/react/releases)
+## eslint-plugin-sonarjs 4.2
 
-Once a stable release ships with ESLint 10 support, update the version range in `packages/eslint-config-react/package.json` from the pinned canary to a standard semver range (e.g. `^7.1.0`).
+4.2 removed ten rules from its recommended set (eight of them are now deprecated upstream). The Node config keeps all ten at `error`, and keeps `sonarjs/no-nested-functions` at the old threshold of 4 (the new default is 5). `sonarjs/no-empty-test-file` no longer limits itself to test files, so it is scoped to `*.test.*`, `*.spec.*` and `__tests__/` files.
 
-## eslint-plugin-react → eslint-plugin-react-x
+## Still open
 
-**Status:** Replaced `eslint-plugin-react` (no ESLint 10 support) with `eslint-plugin-react-x` from the [@eslint-react](https://github.com/Rel1cx/eslint-react) project. The react-x recommended config is stricter overall (37 rules vs 22), but the following rules from the original plugin have no react-x equivalent:
+### Rules from eslint-plugin-react with no ESLint 10 equivalent
+
+`eslint-plugin-react` still has no release that supports ESLint 10 (7.37.5 caps at ESLint 9). These rules have no equivalent in `@eslint-react`:
 
 | Rule | Impact | Notes |
 |------|--------|-------|
-| `react/jsx-no-target-blank` | Medium | Prevents `target="_blank"` without `rel="noopener noreferrer"`. Modern browsers default to `noopener`, reducing risk. |
-| `react/no-unknown-property` | Medium | Catches `class` instead of `className`, `for` instead of `htmlFor`, etc. TypeScript catches most of these in `.tsx` files. |
 | `react/no-unescaped-entities` | Low | Catches bare `>`, `"`, `}` in JSX text. Usually surfaced by JSX parser errors. |
-| `react/no-danger-with-children` | Low | Prevents using `dangerouslySetInnerHTML` and `children` on the same element. |
-| `react/no-deprecated` | Low | Warns about deprecated React APIs. |
-| `react/no-find-dom-node` | Low | Class component API, deprecated since React 16.3. |
 | `react/no-is-mounted` | Low | Class component API, long deprecated. |
-| `react/no-render-return-value` | Low | `ReactDOM.render()` return value, removed in React 18. |
-| `react/require-render-return` | Low | Class component `render()` must return. |
+| `react/require-render-return` | Low | Class component `render()` must return. TypeScript catches this in `.tsx`. |
 
-If `eslint-plugin-react` publishes an ESLint 10-compatible version, evaluate whether to switch back or stay on react-x — the react-x plugin is actively maintained and designed for flat config.
+### @stylistic/jsx-wrap-multilines
 
-## @stylistic/jsx-wrap-multilines
+`react/jsx-wrap-multilines` supported `"never"` (disallow wrapping parens). `@stylistic/jsx-wrap-multilines` (6.1) still offers only `"ignore"`, `"parens"` and `"parens-new-line"`, so the config uses `"ignore"`. `@stylistic/no-extra-parens` catches most unnecessary parentheses around JSX.
 
-**Status:** Degraded — migrated from `react/jsx-wrap-multilines` (which supported `"never"` to disallow wrapping parens) to `@stylistic/jsx-wrap-multilines` (which only supports `"ignore"`, `"parens"`, and `"parens-new-line"`).
+### @stylistic/array-bracket-spacing and @stylistic/object-curly-spacing
 
-The original `"never"` behavior (actively disallow wrapping parens) is not available in the stylistic version. The `@stylistic/no-extra-parens` rule already catches most unnecessary parentheses around JSX expressions, so the practical impact is minimal.
+`@stylistic/eslint-plugin` 6 deprecates both in favor of `@stylistic/list-style` and prints a deprecation notice when they run. They still work and are kept as they are. Moving to `list-style` is a rule change to decide separately.
 
-No action needed unless `@stylistic/eslint-plugin` adds a `"never"` option to `jsx-wrap-multilines`.
+### TypeScript 7
+
+`typescript-eslint` 8.76 supports TypeScript `>=4.8.4 <6.1.0`, so the TypeScript config declares that range as its `typescript` peer. Widen it when `typescript-eslint` supports TypeScript 7.

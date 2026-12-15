@@ -10,4 +10,4 @@ Packages:
 
 ## ESLint 10 Migration
 
-All configurations target ESLint 10 with flat config. A small number of rules were temporarily removed due to upstream plugins not yet declaring ESLint 10 compatibility. See [RULES_BACKLOG.md](./RULES_BACKLOG.md) for details and tracking.
+All configurations target ESLint 10.4+ with flat config, on Node.js 22.13+. See [RULES_BACKLOG.md](./RULES_BACKLOG.md) for how each rule was carried through the upstream plugin changes, and for what is still open.

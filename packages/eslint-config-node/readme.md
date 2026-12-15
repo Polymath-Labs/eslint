@@ -1,25 +1,29 @@
 # Polymath Labs Node ESLint
 
-This library represents the standard ESLint configuration for any Node project. Note that 
-considering even React development happens using Node as far as ESLint is concerned, this 
-ESLint configuration is appropriate for any .js project. 
+The standard ESLint configuration for any Node project. As far as ESLint is concerned, React development also happens on Node, so this configuration suits any `.js` project.
 
-> Tip: look for other eslint-config libs from @polymath_labs for more specialized use cases
+> Tip: look for the other `@polymath_labs/eslint-config-*` libraries for more specialized use cases.
+
+## Requirements
+
+- ESLint 10.4 or later, with flat config (`eslint.config.js`)
+- Node.js 22.13 or later
 
 ## Installation
 
-Install the library using:
-`npm install -D @polymath_labs/eslint-config-node`
+```bash
+npm install -D eslint @polymath_labs/eslint-config-node
+```
 
-Then do the same thing and make sure you have the peer dependencies installed (look at 
-packages.json for a current list).
+## Usage
 
-Finally, configure eslint on your local by creating a file similar to:
+Create `eslint.config.js` in the project root:
 
 ```javascript
-module.exports = {
-    extends: [
-        "@polymath_labs/eslint-config-node"
-    ],
-};
+import { defineConfig } from 'eslint/config';
+import PolymathLabsNodeConfig from '@polymath_labs/eslint-config-node';
+
+export default defineConfig([
+    PolymathLabsNodeConfig,
+]);
 ```
