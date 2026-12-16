@@ -72,6 +72,21 @@ export default [
             // Escalate from warn to error (moved from react-x to react-jsx in @eslint-react 4)
             'react-jsx/no-useless-fragment': 'error',
 
+            // Renamed from react-x/jsx-key-before-spread, which was a warning; react-jsx recommends it as an error
+            'react-jsx/no-key-after-spread': 'warn',
+
+            // react-x/prefer-use-state-lazy-initialization was merged into react-x/use-state, which by default also
+            // enforces destructuring and setter naming; only the lazy initialization check is ours
+            'react-x/use-state': ['warn', { enforceAssignment: false, enforceSetterName: false }],
+
+            // Rules that @eslint-react 5 added to its recommended sets; not part of our rules
+            'react-jsx/no-children-prop': 'off',
+            'react-jsx/no-children-prop-with-children': 'off',
+            'react-jsx/no-leaked-dollar': 'off',
+            'react-jsx/no-leaked-semicolon': 'off',
+            'react-jsx/no-namespace': 'off',
+            'react-x/no-unused-class-component-members': 'off',
+
             // Rules from the original eslint-plugin-react recommended set, restored through react-dom
             'react-dom/no-dangerously-set-innerhtml-with-children': 'error',
             'react-dom/no-find-dom-node': 'error',

@@ -53,7 +53,7 @@ function findVariable(scope, name) {
 
 /**
  * The node that defines `name` where it is used: a function or class declaration,
- * or the initializer of `const Name = ...` (unwrapping `memo(...)`/`forwardRef(...)`-style calls).
+ * or the initializer of `const Name = ...`.
  */
 function getDefinitionNode(context, name, fromNode) {
     const variable = findVariable(context.sourceCode.getScope(fromNode), name);
@@ -65,11 +65,8 @@ function getDefinitionNode(context, name, fromNode) {
         return def.node;
     }
     if (def.type === 'Variable' && def.node.init) {
-        let init = def.node.init;
-        while (init.type === 'CallExpression' && init.arguments.length > 0) {
-            init = init.arguments[0];
-        }
-        return init;
+        // Wrapped components (`memo(...)`, `forwardRef(...)`) are not unwrapped, as in eslint-plugin-react-x 2
+        return def.node.init;
     }
     return null;
 }

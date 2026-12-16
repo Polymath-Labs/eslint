@@ -5,7 +5,8 @@
   "scripts": {
     "test": "npm run test:plugin && npm run test:configs",
     "test:plugin": "npm test -w packages/eslint-plugin-react",
-    "test:configs": "node --test tests/config-loading.test.js && node --test tests/integration.test.js",
+    "test:configs": "node --test tests/config-loading.test.js && node --test tests/integration.test.js && node --test tests/rules-snapshot.test.js",
+    "test:rules:update": "UPDATE_RULES_SNAPSHOT=1 node --test tests/rules-snapshot.test.js",
     "test:examples": "npm run lint -w examples/node; npm run lint -w examples/typescript; npm run lint -w examples/react; echo 'Example linting complete (errors above are expected from sample code)'"
   },
   "repository": {
