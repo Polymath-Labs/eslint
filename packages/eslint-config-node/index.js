@@ -1,6 +1,7 @@
 import eslint from '@eslint/js';
 import sonarjs from 'eslint-plugin-sonarjs';
 import perfectionist from 'eslint-plugin-perfectionist';
+import promisePlugin from 'eslint-plugin-promise';
 import eslintPluginUnicorn from 'eslint-plugin-unicorn';
 import stylistic from '@stylistic/eslint-plugin';
 export const Rules = {
@@ -92,6 +93,13 @@ export const Rules = {
     }],
     'perfectionist/sort-imports': ['error', { newlinesBetween: 0 }],
 
+    // Promise
+    'promise/always-return': 'error',
+    'promise/catch-or-return': 'error',
+    'promise/no-nesting': 'warn',
+    'promise/prefer-await-to-callbacks': 'error',
+    'promise/prefer-await-to-then': 'error',
+
     // Stylistic (includes rules migrated from deprecated ESLint core formatting rules)
     '@stylistic/array-bracket-spacing': 'error',
     '@stylistic/comma-dangle': ['error', 'only-multiline'],
@@ -111,6 +119,59 @@ export const Rules = {
     '@stylistic/spaced-comment': 'error',
 
     // Sonar
+    // eslint-plugin-sonarjs 4.2 dropped these from its recommended set; kept at their previous severity
+    'sonarjs/confidential-information-logging': 'error',
+    'sonarjs/frame-ancestors': 'error',
+    'sonarjs/hidden-files': 'error',
+    'sonarjs/no-commented-code': 'error',
+    'sonarjs/no-intrusive-permissions': 'error',
+    'sonarjs/no-ip-forward': 'error',
+    'sonarjs/no-mixed-content': 'error',
+    'sonarjs/no-unsafe-unzip': 'error',
+    'sonarjs/os-command': 'error',
+    // eslint-plugin-sonarjs 4.2 raised the default threshold from 4 to 5; kept at 4
+    'sonarjs/no-nested-functions': ['error', { threshold: 4 }],
+    // eslint-plugin-sonarjs 4.2 changed the default format to also allow a leading `$`; kept at the previous format
+    'sonarjs/class-name': ['error', { format: '^[A-Z][a-zA-Z0-9]*$' }],
+    // eslint-plugin-sonarjs 4.1 and 4.2 added these new rules to its recommended set; not part of our rules.
+    // (sonarjs/super-linear-regex is also new, but it is kept: 4.2 moved part of sonarjs/slow-regex's detection into it)
+    ...Object.fromEntries([
+        'assertions-in-test-cases',
+        'async-test-assertions',
+        'avoid-mutating-nested-properties-of-shallow-clones',
+        'dompurify-unsafe-config',
+        'explicit-test-skip',
+        'hooks-before-test-cases',
+        'links-identical-texts-different-targets',
+        'memoize-cache-key',
+        'no-debounce-throttle-in-render',
+        'no-debug-commands-in-ui-tests',
+        'no-default-utility-imports',
+        'no-duplicate-parameterized-test-case',
+        'no-duplicate-test-title',
+        'no-empty-parameterized-test-dataset',
+        'no-empty-test-title',
+        'no-fixed-wait-in-tests',
+        'no-floating-point-equality',
+        'no-forced-browser-interaction',
+        'no-incompatible-assertion-types',
+        'no-interpolation-in-inline-snapshots',
+        'no-mutate-reactive-state-in-updated-hook',
+        'no-trivial-assertions',
+        'no-vue-class-component',
+        'no-vue-mixins',
+        'parameterized-tests',
+        'prefer-cypress-should',
+        'prefer-native-axios-alternative',
+        'prefer-native-jquery-alternative',
+        'prefer-native-lodash-alternative',
+        'prefer-specific-assertions',
+        'synchronous-exception-assertions',
+        'synchronous-suite-callback',
+        'testing-library-prefer-query-by-disappearance',
+        'testing-library-query-assertion',
+        'vitest-mock-at-module-scope',
+    ].map((rule) => [`sonarjs/${rule}`, 'off'])),
     'sonarjs/deprecation': 'off',
     'sonarjs/fixme-tag': 'off',
     'sonarjs/no-async-constructor': 'off',
@@ -133,6 +194,7 @@ export default [
     perfectionist.configs['recommended-alphabetical'],
     eslint.configs.recommended,
     sonarjs.configs.recommended,
+    promisePlugin.configs['flat/recommended'],
     {
         name: 'polymath_labs/node/rules',
 
@@ -142,5 +204,14 @@ export default [
         },
 
         rules: Rules,
-    }
+    },
+    {
+        // eslint-plugin-sonarjs 4.2 dropped this rule from its recommended set and no longer limits it to test
+        // files itself, so it is kept here and scoped to test files, as it behaved before
+        name: 'polymath_labs/node/test-files',
+        files: ['**/*.{test,spec}.{js,jsx,mjs,cjs,ts,tsx,mts,cts}', '**/__tests__/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'],
+        rules: {
+            'sonarjs/no-empty-test-file': 'error',
+        },
+    },
 ];

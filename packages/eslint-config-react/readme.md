@@ -1,23 +1,28 @@
 # Polymath Labs React ESLint
 
-This library represents the standard ESLint configuration for any React project. If you 
-are developing React using Typescript, then make sure you combine the configuration with
-`@polymath_labs/eslint-config-typescript`.
+The standard ESLint configuration for any React project. It extends `@polymath_labs/eslint-config-typescript` and applies the React rules to `.jsx` and `.tsx` files.
+
+## Requirements
+
+- ESLint 10.4 or later, with flat config (`eslint.config.js`)
+- Node.js 22.13 or later
+- TypeScript 4.8.4 up to 6.0.x (the range typescript-eslint supports)
 
 ## Installation
 
-Install the library using:
-`npm install -D @polymath_labs/eslint-config-react`
+```bash
+npm install -D eslint @polymath_labs/eslint-config-react @polymath_labs/eslint-config-typescript @polymath_labs/eslint-config-node typescript
+```
 
-Then do the same thing and make sure you have the peer dependencies installed (look at 
-packages.json for a current list).
+## Usage
 
-Finally, configure eslint on your local by creating a file similar to:
+Create `eslint.config.js` in the project root:
 
 ```javascript
-module.exports = {
-    extends: [
-        "@polymath_labs/eslint-config-react"
-    ],
-};
+import { defineConfig } from 'eslint/config';
+import PolymathLabsReactConfig from '@polymath_labs/eslint-config-react';
+
+export default defineConfig([
+    PolymathLabsReactConfig,
+]);
 ```

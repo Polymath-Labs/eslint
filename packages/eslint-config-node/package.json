@@ -1,6 +1,6 @@
 {
   "name": "@polymath_labs/eslint-config-node",
-  "version": "3.0.0-rc.5",
+  "version": "3.0.0",
   "description": "Polymath Labs Node ESLint configuration",
   "main": "index.js",
   "type": "module",
@@ -16,12 +16,16 @@
   },
   "dependencies": {
     "@eslint/js": "^10.0.1",
-    "@stylistic/eslint-plugin": "^5.10.0",
-    "eslint-plugin-perfectionist": "^5.6.0",
-    "eslint-plugin-sonarjs": "^4.0.2",
-    "eslint-plugin-unicorn": "^63.0.0"
+    "@stylistic/eslint-plugin": "^6.1.0",
+    "eslint-plugin-perfectionist": "^5.14.0",
+    "eslint-plugin-promise": "^7.3.0",
+    "eslint-plugin-sonarjs": "^4.2.3",
+    "eslint-plugin-unicorn": "^81.0.2"
   },
   "peerDependencies": {
-    "eslint": ">=10"
+    "eslint": ">=10.4.0"
+  },
+  "engines": {
+    "node": ">=22.13"
   }
 }
