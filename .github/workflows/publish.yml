@@ -48,6 +48,9 @@ jobs:
       - run: npm install -g npm@^11.5.1
       - run: npm ci
       - name: Publish new versions
+        env:
+          # Shows the trusted-publishing (OIDC) token exchange in the log; npm hides its failures otherwise
+          NPM_CONFIG_LOGLEVEL: verbose
         # Dependency order: each package is published after the packages it depends on
         run: |
           set -euo pipefail
@@ -62,5 +65,7 @@ jobs:
             tag=latest
             case "$version" in *-*) tag=next ;; esac
             echo "Publishing $name@$version with tag $tag"
-            npm publish -w "$name" --access public --provenance --tag "$tag"
+            # No --access: every package already exists and is public, and trusted-publishing tokens
+            # may only publish, not change package settings
+            npm publish -w "$name" --provenance --tag "$tag"
           done
