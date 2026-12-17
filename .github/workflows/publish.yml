@@ -51,21 +51,45 @@ jobs:
         env:
           # Shows the trusted-publishing (OIDC) token exchange in the log; npm hides its failures otherwise
           NPM_CONFIG_LOGLEVEL: verbose
-        # Dependency order: each package is published after the packages it depends on
+        # Tries every package and reports each result. A package is skipped when a package it depends on
+        # failed, so a release never points at a dependency that is not on npm. Dependency order:
         run: |
-          set -euo pipefail
+          set -uo pipefail
+          declare -A needs=(
+            [eslint-plugin-react]=""
+            [eslint-config-node]=""
+            [eslint-config-typescript]="eslint-config-node"
+            [eslint-config-react]="eslint-plugin-react eslint-config-typescript"
+          )
+          declare -A failed=()
+          summary=()
           for dir in eslint-plugin-react eslint-config-node eslint-config-typescript eslint-config-react; do
             name=$(node -p "require('./packages/$dir/package.json').name")
             version=$(node -p "require('./packages/$dir/package.json').version")
+            blocked=""
+            for dep in ${needs[$dir]}; do
+              if [ -n "${failed[$dep]:-}" ]; then blocked="$dep"; fi
+            done
+            if [ -n "$blocked" ]; then
+              failed[$dir]=1
+              summary+=("SKIPPED    $name@$version (depends on $blocked, which was not published)")
+              continue
+            fi
             if [ -n "$(npm view "$name@$version" version 2>/dev/null)" ]; then
-              echo "$name@$version is already published, skipping"
+              summary+=("UP TO DATE $name@$version")
               continue
             fi
             # Prereleases go to the "next" tag so they never become "latest"
             tag=latest
             case "$version" in *-*) tag=next ;; esac
-            echo "Publishing $name@$version with tag $tag"
-            # No --access: every package already exists and is public, and trusted-publishing tokens
-            # may only publish, not change package settings
-            npm publish -w "$name" --provenance --tag "$tag"
+            echo "::group::Publishing $name@$version with tag $tag"
+            if npm publish -w "$name" --provenance --tag "$tag"; then
+              summary+=("PUBLISHED  $name@$version ($tag)")
+            else
+              failed[$dir]=1
+              summary+=("FAILED     $name@$version")
+            fi
+            echo "::endgroup::"
           done
+          printf '%s\n' "${summary[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ ${#failed[@]} -eq 0 ]
